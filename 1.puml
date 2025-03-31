@@ -1,0 +1,106 @@
+@startuml
+
+!define RECTANGLE Color
+
+package kivy {
+
+    package graphics {
+        class Color
+        class Rectangle
+    }
+    package core {
+        class Window
+    }
+    package config {
+        class Config
+    }
+    class App
+}
+
+package custom_widgets {
+    class HighlightedTextInput
+    class CustomLabel
+    class GenParamLabel
+    class CustomDropDown
+    class CustomButton
+    class FinalButton
+    class BotLabel
+}
+
+package interface_elements {
+    class HeadingLayout
+    class BodyLayout {
+        +cable
+        +param_layout
+        +a
+
+        +on_button_press(instance)
+        +output_layout()
+    }
+    class HeadLayout
+    class BotLayout
+    class ParamLayout
+}
+
+package cable {
+    class Cable {
+        +Ecab
+        +Scab
+        +MDRN
+        +e_dop
+        +S
+        +L_cab
+        +Weight_ice
+        +Weight_wind
+
+        +calc_method()
+        +calc_final_modul_elasticity()
+        +modulus_elasticity_extraction()
+        +min_allow_bending_radius_cable()
+        +cable_weight()
+        +tensile_load_acting_cable()
+        +height_difference_supports()
+        +length_suspended_cable()
+        +length_cable_unloaded_state()
+        +weight_max_ice()
+        +weight_wind_ice()
+    }
+}
+
+package main {
+    class MyAppLayout {
+        +orientation
+        +pos
+        +rect
+
+        +_update_rect(instance, value)
+    }
+
+    class MyApp
+}
+
+kivy.uix.BoxLayout <|-- main.MyAppLayout
+main.MyAppLayout <|-- main.MyAppLayout::MyScrollView
+kivy.uix.ScrollView <|-- main.MyAppLayout::MyScrollView
+
+kivy.App <|-- main.MyApp
+
+
+main.MyAppLayout --> interface_elements.BodyLayout
+main.MyAppLayout --> kivy.graphics.Color
+main.MyAppLayout --> kivy.graphics.Rectangle
+
+interface_elements.BodyLayout <|-- interface_elements.HeadLayout
+interface_elements.BodyLayout <|-- interface_elements.BotLayout
+interface_elements.BodyLayout <|-- interface_elements.ParamLayout
+
+interface_elements.BodyLayout --> custom_widgets.HighlightedTextInput
+interface_elements.BodyLayout --> custom_widgets.CustomLabel
+interface_elements.BodyLayout --> custom_widgets.FinalButton
+interface_elements.BodyLayout --> custom_widgets.BotLabel
+interface_elements.BodyLayout --> custom_widgets.CustomButton
+interface_elements.BodyLayout --> custom_widgets.CustomDropDown
+
+interface_elements.BodyLayout --> cable.Cable
+
+@enduml

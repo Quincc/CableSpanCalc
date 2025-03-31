@@ -1,0 +1,42 @@
+@startuml
+
+class HighlightedTextInput{
+    +__init__(self, **kwargs)
+    +on_focus(self, value)
+    +update_rect(self, *args):
+}
+class CustomLabel{
+    +__init__(self, **kwargs):
+    +update_rect(self, *args):
+}
+class BotLabel{
+    +__init__(self, **kwargs)
+    +update_rect(self, *args):
+}
+class CustomButton{
+    +__init__(self, **kwargs)
+    +update_rect(self, *args):
+    +_update_rect(self, *args):
+}
+class CustomDropDown{
+    +__init__(self, **kwargs)
+}
+class GenParamLabel{
+    +_init__(self, **kwargs)
+    +update_rect(self, *args)
+}
+class FinalButton{
+    +_init__(self, **kwargs)
+}
+component custom_widgets{
+
+}
+
+custom_widgets--> HighlightedTextInput
+custom_widgets--> CustomLabel
+custom_widgets--> BotLabel
+custom_widgets--> CustomButton
+custom_widgets --> CustomDropDown
+custom_widgets--> GenParamLabel
+custom_widgets--> FinalButton
+@enduml

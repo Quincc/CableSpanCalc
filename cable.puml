@@ -1,0 +1,22 @@
+@startuml
+
+class Cable{
+    +__init__(self, **kwargs)
+    +calc_method(self)
+    +cal_initial_modulu_elasticity(self)
+    +calc_cable_cross_section(self)
+    +calc_max_permissible_tensile_load(self)
+    +calc_cable_weight(self)
+    +calc_outer_diameter_cable(self)
+    +calc_final_modul_elasticity(self)
+    +modulus_elasticity_extraction(self)
+    +min_allow_bending_radius_cable(self)
+    +cable_weight(self)
+    +tensile_load_acting_cable(self)
+    +height_difference_supports(self)
+    +length_suspended_cable(self)
+    +length_cable_unloaded_state(self)
+    +weight_max_ice(self)
+    +weight_wind_ice(self)
+}
+@enduml

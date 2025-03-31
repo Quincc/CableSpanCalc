@@ -1,0 +1,68 @@
+@startuml
+class BodyLayout {
+    +__init__(**kwargs)
+    +on_button_press(instance)
+    +output_layout()
+}
+
+class BodyLayout::HeadingLayout {
+    +__init__(**kwargs)
+    +_update_rect(instance, value)
+}
+
+class BodyLayout::HeadLayout {
+    +__init__(**kwargs)
+    +info_label()
+    +_update_rect(instance, value)
+}
+
+class BodyLayout::BotLayout {
+    +__init__(**kwargs)
+    +info_label()
+    +_update_rect(instance, value)
+}
+
+class BodyLayout::ParamLayout {
+    +__init__(**kwargs)
+    +param1()
+    +param2()
+}
+
+BodyLayout -up-|> BoxLayout
+BodyLayout <|-- BodyLayout::HeadingLayout
+BodyLayout <|-- BodyLayout::HeadLayout
+BodyLayout <|-- BodyLayout::BotLayout
+BodyLayout <|-- BodyLayout::ParamLayout
+
+BodyLayout --> Cable
+BodyLayout --> FinalButton
+BodyLayout --> GridLayout
+BodyLayout --> CustomLabel
+BodyLayout --> HighlightedTextInput
+BodyLayout --> CustomButton
+BodyLayout --> CustomDropDown
+
+BodyLayout::HeadingLayout -up-|> BoxLayout
+BodyLayout::HeadingLayout --> Label
+BodyLayout::HeadingLayout --> Color
+BodyLayout::HeadingLayout --> Rectangle
+
+BodyLayout::HeadLayout -up-|> AnchorLayout
+BodyLayout::HeadLayout --> Image
+BodyLayout::HeadLayout --> Color
+BodyLayout::HeadLayout --> Rectangle
+
+BodyLayout::BotLayout -up-|> AnchorLayout
+BodyLayout::BotLayout --> BotLabel
+BodyLayout::BotLayout --> Color
+BodyLayout::BotLayout --> Rectangle
+
+BodyLayout::ParamLayout -up-|> BoxLayout
+BodyLayout::ParamLayout --> GenParamLabel
+BodyLayout::ParamLayout --> GridLayout
+BodyLayout::ParamLayout --> CustomLabel
+BodyLayout::ParamLayout --> HighlightedTextInput
+BodyLayout::ParamLayout --> CustomButton
+BodyLayout::ParamLayout --> CustomDropDown
+
+@enduml

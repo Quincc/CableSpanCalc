@@ -1,0 +1,51 @@
+from kivy.app import App
+from kivy.uix.boxlayout import BoxLayout
+from kivy.graphics import Color, Rectangle
+from kivy.uix.scrollview import ScrollView
+from kivy.uix.textinput import TextInput
+
+from kivy.core.window import Window
+from kivy.config import Config
+
+from interface_elements import BodyLayout
+
+Config.set('graphics', 'resizable', True)
+Config.write()
+Window.size = (1300, 1000)
+Window.clearcolor = (1, 1, 1, 1)
+TextInput.background_normal = TextInput.background_active
+
+
+class MyAppLayout(BoxLayout):
+    def __init__(self, **kwargs):
+        super(MyAppLayout, self).__init__(**kwargs)
+        self.orientation = 'vertical'
+        self.pos = (0, 0)
+        s = self.MyScrollView(size_hint=(1, .8), bar_color=(1, 1, 1, 1))
+        s.add_widget(BodyLayout())
+        self.add_widget(s)
+        with self.canvas.before:
+            Color(1, 1, 1, 1)  # Blue
+            self.rect = Rectangle(size=self.size, pos=self.pos)
+
+        self.bind(size=self._update_rect, pos=self._update_rect)
+
+    def _update_rect(self, instance, value):
+        self.rect.pos = instance.pos
+        self.rect.size = instance.size
+
+    class MyScrollView(ScrollView):
+        def on_scroll_y(self, instance, value):
+            if value > 1:
+                self.scroll_y = 1
+            elif value < 0:
+                self.scroll_y = 0
+
+
+class MyApp(App):
+    def build(self):
+        return MyAppLayout()
+
+
+if __name__ == '__main__':
+    MyApp().run()
