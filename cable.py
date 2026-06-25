@@ -29,7 +29,7 @@ class Cable:
         self.E_ext = 0.0  # Модуль упругости после вытяжки
         self.e_ext = 0.0  # Удлинение СОК после 25 летней вытяжки
         self.R_bend = 0.0  # Минимально допустимый радиус изгиба кабеля
-        self.Weight = 0.0  # Вас кабеля,
+        self.Weight = 0.0  # Вeс кабеля,
         self.H = 1000  # Растягивающая нагрузка, Н/м
         self.L = length  # Расстояние между опорами, м
         self.S = 0.0  # Стрела провеса, м
@@ -53,7 +53,6 @@ class Cable:
         self.cal_initial_modulu_elasticity()
         self.calc_cable_cross_section()
         self.calc_max_permissible_tensile_load()
-        # self.calc_cable_weight()
         # self.calc_outer_diameter_cable()
         # self.calc_final_modul_elasticity()
         # self.modulus_elasticity_extraction()
@@ -80,9 +79,6 @@ class Cable:
             self.MDRN = self.Ecab * self.Scab * self.e_dop
         except:
             print('Failed')
-
-    def calc_cable_weight(self):  # Масса кабеля
-        self.weight = 0.0
 
     def calc_outer_diameter_cable(self):  # Наружный диаметр кабеля
         self.Dcab = self.Dscr + 2 * self.h_threads + 2 * self.h_int_shel + 2 * self.h_out_shel
@@ -144,5 +140,3 @@ class Cable:
             kw = 0.4 + self.height / 50 * 0.25
         cx = 1.1
         self.Weight_wind = a * kl * kw * cx * w0 * (self.Dcab + 2*self.Ki*self.Kd*self.C) * 0.001
-
-

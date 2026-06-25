@@ -7,11 +7,13 @@ from kivy.uix.textinput import TextInput
 from kivy.core.window import Window
 from kivy.config import Config
 
-from interface_elements import BodyLayout
+from interface_elements import MainLayout
 
 Config.set('graphics', 'resizable', True)
 Config.write()
-Window.size = (1300, 1000)
+Window.size = (1800, 1200)
+Window.minimum_width = 1800
+Window.minimum_height = 1200
 Window.clearcolor = (1, 1, 1, 1)
 TextInput.background_normal = TextInput.background_active
 
@@ -22,7 +24,7 @@ class MyAppLayout(BoxLayout):
         self.orientation = 'vertical'
         self.pos = (0, 0)
         s = self.MyScrollView(size_hint=(1, .8), bar_color=(1, 1, 1, 1))
-        s.add_widget(BodyLayout())
+        s.add_widget(MainLayout())
         self.add_widget(s)
         with self.canvas.before:
             Color(1, 1, 1, 1)  # Blue
