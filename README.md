@@ -1,6 +1,6 @@
 # CableSpanCalc
 
-Desktop-приложение на Kivy для расчета механических нагрузок на опоры при подвесе кабеля. Код приложения оформлен как Python-пакет `cable_span_calc` в `src/`.
+Desktop-приложение на Kivy и веб-версия на FastAPI для расчета механических нагрузок на опоры при подвесе кабеля. Код приложения оформлен как Python-пакет `cable_span_calc` в `src/`.
 
 ## Структура
 
@@ -9,6 +9,7 @@ Desktop-приложение на Kivy для расчета механичес�
 - `src/cable_span_calc/cable.py` - расчетная модель кабеля.
 - `src/cable_span_calc/plotting.py` - генерация графика пролета в PNG-буфер.
 - `src/cable_span_calc/ui/` - интерфейс, виджеты и JSON-сохранение проектов.
+- `src/cable_span_calc/web/` - FastAPI API и статический web-интерфейс.
 - `src/cable_span_calc/resources/` - изображения, используемые интерфейсом.
 - `tests/` - smoke-тесты расчетов и генерации графика.
 - `examples/` - отдельные демонстрационные наброски.
@@ -21,6 +22,14 @@ Desktop-приложение на Kivy для расчета механичес�
 uv sync
 uv run cable-span-calc
 ```
+
+Веб-версия:
+
+```bash
+uv run cable-span-calc-web --reload
+```
+
+После запуска откройте `http://127.0.0.1:8000`. OpenAPI-документация доступна на `http://127.0.0.1:8000/docs`.
 
 Альтернативные варианты:
 
@@ -40,7 +49,15 @@ uv run ruff check .
 
 ## Docker
 
-Приложение графическое, поэтому контейнеру нужен доступ к дисплею хоста.
+Для web-версии:
+
+```bash
+docker compose up --build cable-span-calc-web
+```
+
+Затем откройте `http://127.0.0.1:8000`.
+
+Для Kivy-приложения контейнеру нужен доступ к дисплею хоста.
 
 Сборка:
 
@@ -69,7 +86,7 @@ docker run --rm -it \
 Через Compose:
 
 ```bash
-docker compose up --build
+docker compose up --build cable-span-calc
 ```
 
 ## Примечания по проекту

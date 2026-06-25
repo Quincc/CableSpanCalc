@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CableSpanCalc Web</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>CableSpanCalc</h1>
+        <p>Mechanical load calculation for suspended cable spans</p>
+      </div>
+      <div class="topbar-actions">
+        <a class="ghost-link" href="/docs">API docs</a>
+        <button class="secondary-button" id="exportButton" type="button" disabled>Export JSON</button>
+      </div>
+    </header>
+
+    <main class="app-layout">
+      <section class="panel input-panel" aria-labelledby="inputTitle">
+        <div class="panel-heading">
+          <h2 id="inputTitle">Input parameters</h2>
+          <button class="secondary-button" id="resetButton" type="button">Reset</button>
+        </div>
+
+        <form id="calcForm">
+          <fieldset>
+            <legend>Span and cable</legend>
+            <div class="form-grid">
+              <label>
+                Mass, kg/km
+                <input name="weight" type="number" min="0.001" step="0.001" value="100" required>
+              </label>
+              <label>
+                Diameter, mm
+                <input name="diameter" type="number" min="0.001" step="0.001" value="10" required>
+              </label>
+              <label>
+                Suspension height, m
+                <input name="height" type="number" min="0.001" step="0.001" value="20" required>
+              </label>
+              <label>
+                Span length, m
+                <input name="length" type="number" min="0.001" step="0.001" value="100" required>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Optical module geometry</legend>
+            <div class="form-grid">
+              <label>
+                Stranding radius
+                <input name="radius_sqr" type="number" min="0.001" step="0.001" value="2" required>
+              </label>
+              <label>
+                Stranding pitch
+                <input name="step_sqr" type="number" min="0.001" step="0.001" value="4" required>
+              </label>
+              <label>
+                Inner clearance
+                <input name="r_delta" type="number" min="0" step="0.001" value="0.1" required>
+              </label>
+              <label>
+                Excess fiber length
+                <input name="e_izb" type="number" min="0" step="0.0001" value="0.01" required>
+              </label>
+              <label>
+                Fiber elongation limit
+                <input name="e_ov" type="number" min="0" step="0.0001" value="0.02" required>
+              </label>
+              <label>
+                Stranding diameter
+                <input name="d_scr" type="number" min="0.001" step="0.001" value="8" required>
+              </label>
+              <label>
+                Intermediate shell
+                <input name="h_int" type="number" min="0" step="0.001" value="1" required>
+              </label>
+              <label>
+                Outer shell
+                <input name="h_out" type="number" min="0" step="0.001" value="1" required>
+              </label>
+              <label>
+                Strength-thread layer
+                <input name="h_th" type="number" min="0" step="0.001" value="1" required>
+              </label>
+              <label>
+                Residual elongation
+                <input name="e_ost" type="number" min="0" step="0.0001" value="0.005" required>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Environment</legend>
+            <div class="form-grid form-grid-compact">
+              <label>
+                Wind area
+                <select name="area_wind" required>
+                  <option value="1">1</option>
+                  <option value="2" selected>2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                </select>
+              </label>
+              <label>
+                Ice area
+                <select name="area_ice" required>
+                  <option value="1">1</option>
+                  <option value="2" selected>2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                </select>
+              </label>
+              <label>
+                Terrain type
+                <select name="type_area" required>
+                  <option value="1" selected>1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="form-actions">
+            <button class="primary-button" type="submit">Calculate</button>
+            <p class="status-text" id="statusText" role="status">Ready</p>
+          </div>
+        </form>
+      </section>
+
+      <section class="results-column" aria-labelledby="resultTitle">
+        <section class="panel results-panel">
+          <div class="panel-heading">
+            <h2 id="resultTitle">Results</h2>
+            <span class="run-state" id="runState">No run</span>
+          </div>
+          <div class="metric-grid" id="metricGrid"></div>
+        </section>
+
+        <section class="panel chart-panel" aria-labelledby="chartTitle">
+          <div class="panel-heading">
+            <h2 id="chartTitle">Span profile</h2>
+          </div>
+          <div class="plot-frame">
+            <img id="plotImage" alt="Calculated power line span profile">
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

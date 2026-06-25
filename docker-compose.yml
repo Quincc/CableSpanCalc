@@ -9,3 +9,13 @@ services:
       - .:/app
       - /tmp/.X11-unix:/tmp/.X11-unix
     command: uv run cable-span-calc
+
+  cable-span-calc-web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      MPLBACKEND: Agg
+    volumes:
+      - .:/app
+    command: uv run cable-span-calc-web --host 0.0.0.0 --port 8000
