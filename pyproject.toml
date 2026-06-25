@@ -1,0 +1,40 @@
+[project]
+name = "cable-span-calc"
+version = "0.1.0"
+description = "Kivy desktop application for calculating mechanical loads on cable supports."
+readme = "README.md"
+requires-python = ">=3.9,<3.13"
+dependencies = [
+    "kivy==2.3.0",
+    "matplotlib==3.8.4",
+    "numpy==1.26.4",
+]
+
+[project.scripts]
+cable-span-calc = "cable_span_calc.app:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3,<9",
+    "ruff>=0.8,<1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 120
+exclude = [".git", ".idea", ".venv", "__pycache__", "docs/images/Thumbs.db"]
+
+[tool.ruff.lint]
+select = ["E", "F"]
+ignore = ["E501"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cable_span_calc"]

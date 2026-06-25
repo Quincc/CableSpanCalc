@@ -1,0 +1,11 @@
+services:
+  cable-span-calc:
+    build: .
+    environment:
+      DISPLAY: ${DISPLAY:-host.docker.internal:0}
+      MPLBACKEND: Agg
+      KIVY_NO_ARGS: "1"
+    volumes:
+      - .:/app
+      - /tmp/.X11-unix:/tmp/.X11-unix
+    command: uv run cable-span-calc
