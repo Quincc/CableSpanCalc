@@ -8,7 +8,7 @@ services:
     volumes:
       - .:/app
       - /tmp/.X11-unix:/tmp/.X11-unix
-    command: uv run cable-span-calc
+    command: uv run python main.py
 
   cable-span-calc-web:
     build: .

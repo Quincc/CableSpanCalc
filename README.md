@@ -20,7 +20,7 @@ Desktop-приложение на Kivy и веб-версия на FastAPI дл�
 
 ```bash
 uv sync
-uv run cable-span-calc
+uv run python main.py
 ```
 
 Веб-версия:
@@ -34,8 +34,8 @@ uv run cable-span-calc-web --reload
 Альтернативные варианты:
 
 ```bash
-uv run python main.py
-uv run python -m cable_span_calc
+PYTHONPATH=src uv run cable-span-calc
+PYTHONPATH=src uv run python -m cable_span_calc
 ```
 
 Для проверок:

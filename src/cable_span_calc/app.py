@@ -12,9 +12,9 @@ from cable_span_calc.ui.interface_elements import MainLayout
 Config.set('graphics', 'resizable', True)
 Config.write()
 Window.size = (1800, 1200)
-Window.minimum_width = 1800
-Window.minimum_height = 1200
-Window.clearcolor = (1, 1, 1, 1)
+Window.minimum_width = 1280
+Window.minimum_height = 820
+Window.clearcolor = (0.965, 0.973, 0.984, 1)
 TextInput.background_normal = TextInput.background_active
 
 
@@ -23,7 +23,7 @@ class MyAppLayout(BoxLayout):
         super(MyAppLayout, self).__init__(**kwargs)
         self.orientation = 'vertical'
         self.pos = (0, 0)
-        s = self.MyScrollView(size_hint=(1, .8), bar_color=(1, 1, 1, 1))
+        s = self.MyScrollView(size_hint=(1, 1), bar_color=(1, .36, 0, 1))
         s.add_widget(MainLayout())
         self.add_widget(s)
         with self.canvas.before:

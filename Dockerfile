@@ -39,4 +39,4 @@ ENV PATH="/opt/venv/bin:$PATH"
 COPY . .
 RUN uv sync --frozen --no-dev
 
-CMD ["cable-span-calc"]
+CMD ["python", "main.py"]

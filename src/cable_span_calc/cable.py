@@ -1,4 +1,3 @@
-import random
 import math
 from math import pi as PI
 
@@ -53,7 +52,7 @@ class Cable:
         self.cal_initial_modulu_elasticity()
         self.calc_cable_cross_section()
         self.calc_max_permissible_tensile_load()
-        # self.calc_outer_diameter_cable()
+        self.calc_outer_diameter_cable()
         # self.calc_final_modul_elasticity()
         # self.modulus_elasticity_extraction()
         # self.min_allow_bending_radius_cable()
@@ -115,14 +114,12 @@ class Cable:
 
     def weight_max_ice(self):  # Вес кабеля при воздействии максимального гололеда.
         p = 0.9 * math.pow(10, -3)
-        self.Ki = 1.5
-        self.Kd = 0.8
+        self.Ki = self.interpolate_by_table(self.height, [(25, 1.0), (30, 1.4), (50, 1.6), (70, 1.8), (100, 2.0)])
+        self.Kd = self.interpolate_by_table(self.diameter, [(10, 1.0), (20, 0.9), (30, 0.8), (50, 0.7), (70, 0.6)])
         self.C = 10 + (self.area_ice - 1) * 5
         self.Weight_ice = self.Weight + p * 9.81 * PI * self.Ki * self.Kd * self.C * (self.diameter + self.C)
 
     def weight_wind_ice(self):  # Ветровая нагрузка на кабель при гололеде
-        w0 = 0
-        kw = 0
         wind_pressure_by_area = {
             1: 400,
             2: 500,
@@ -133,13 +130,34 @@ class Cable:
             7: 1500,
         }
         w0 = wind_pressure_by_area.get(self.area_wind, 0)
-        kl = random.uniform(1, 1.2)
-        a = random.uniform(0.7, 1)
-        if self.type_area == 1:
-            kw = 1 + self.height / 50 * 0.25
-        elif self.type_area == 2:
-            kw = 0.65 + self.height / 50 * 0.25
-        elif self.type_area == 3:
-            kw = 0.4 + self.height / 50 * 0.25
-        cx = 1.1
-        self.Weight_wind = a * kl * kw * cx * w0 * (self.Dcab + 2*self.Ki*self.Kd*self.C) * 0.001
+        wind_ice_pressure = 0.25 * w0
+        dw = self.interpolate_by_table(
+            wind_ice_pressure,
+            [(200, 1.0), (240, 0.94), (280, 0.88), (300, 0.85), (320, 0.83), (360, 0.80),
+             (400, 0.76), (500, 0.71), (580, 0.70)],
+        )
+        kl = self.interpolate_by_table(self.L, [(50, 1.2), (100, 1.1), (150, 1.05), (250, 1.0)])
+        kw = self.wind_height_coefficient()
+        cx = 1.2
+        self.Weight_wind = dw * kl * kw * cx * wind_ice_pressure * (self.Dcab + 2*self.Ki*self.Kd*self.C) * 0.001
+
+    def wind_height_coefficient(self):
+        terrain_tables = {
+            1: [(15, 1.00), (20, 1.25), (40, 1.50), (60, 1.70), (80, 1.85), (100, 2.00),
+                (150, 2.25), (200, 2.45), (250, 2.65), (300, 2.75), (350, 2.75)],
+            2: [(15, 0.65), (20, 0.85), (40, 1.10), (60, 1.30), (80, 1.45), (100, 1.60),
+                (150, 1.90), (200, 2.10), (250, 2.30), (300, 2.50), (350, 2.75)],
+            3: [(15, 0.40), (20, 0.55), (40, 0.80), (60, 1.00), (80, 1.15), (100, 1.25),
+                (150, 1.55), (200, 1.80), (250, 2.00), (300, 2.20), (350, 2.35)],
+        }
+        return self.interpolate_by_table(self.height, terrain_tables.get(self.type_area, terrain_tables[1]))
+
+    @staticmethod
+    def interpolate_by_table(value, table):
+        if value <= table[0][0]:
+            return table[0][1]
+        for (x0, y0), (x1, y1) in zip(table, table[1:]):
+            if value <= x1:
+                ratio = (value - x0) / (x1 - x0)
+                return y0 + ratio * (y1 - y0)
+        return table[-1][1]

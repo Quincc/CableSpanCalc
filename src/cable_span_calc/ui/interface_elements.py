@@ -1,26 +1,30 @@
 from pathlib import Path
 
-from kivy.uix.label import Label
+from kivy.core.image import Image as CoreImage
 from kivy.uix.anchorlayout import AnchorLayout
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.gridlayout import GridLayout
-from kivy.graphics import Color, Rectangle
 from kivy.uix.image import Image
-from kivy.core.image import Image as CoreImage
-from kivy.core.window import Window
+from kivy.uix.label import Label
 
 from cable_span_calc import plotting
 from cable_span_calc.cable import Cable
 from cable_span_calc.ui import serializer as ser
 from cable_span_calc.ui.custom_widgets import (
-    BotLabel,
-    CustomBottonSerialization,
+    BodyText,
+    COLORS,
     CustomButton,
+    CustomBottonSerialization,
     CustomDropDown,
-    CustomLabel,
-    FinalButton,
-    GenParamLabel,
+    FieldBox,
     HighlightedTextInput,
+    MetricCard,
+    Panel,
+    PrimaryButton,
+    SectionTitle,
+    ToolbarButton,
+    apply_rect_background,
+    make_grid,
 )
 
 
@@ -31,344 +35,312 @@ def resource_path(filename):
     return str(RESOURCE_DIR / filename)
 
 
+def fmt(value, digits=3):
+    return f"{value:,.{digits}f}".replace(",", " ")
+
+
 class MainLayout(BoxLayout):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.orientation = 'vertical'
+        self.orientation = "vertical"
         self.size_hint_y = None
-        self.bind(minimum_height=self.setter('height'))
-        self.add_widget(self.HeadLayout())
-        self.add_widget(self.CenterLayout())
-        self.add_widget(self.BotLayout())
+        self.spacing = 0
+        self.bind(minimum_height=self.setter("height"))
+        apply_rect_background(self, COLORS["background"])
+        self.add_widget(HeaderBar())
+        self.body = Workbench()
+        self.add_widget(self.body)
 
 
-    class HeadLayout(AnchorLayout):
-        def __init__(self, **kwargs):
-            super().__init__(**kwargs)
-            self.size_hint_y = None
-            self.height = 100
-            self.padding = [0, 0, 0, 0]
-            self.add_widget(self.info_label())
-            with self.canvas.before:
-                Color(1, .5, 0, 1)
-                self.rect = Rectangle(size=self.size, pos=self.pos)
+class HeaderBar(BoxLayout):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.orientation = "horizontal"
+        self.size_hint_y = None
+        self.height = 92
+        self.padding = [24, 12, 24, 12]
+        self.spacing = 18
+        apply_rect_background(self, COLORS["surface"], COLORS["border"])
 
-            self.bind(size=self._update_rect, pos=self._update_rect)
+        logo = Image(source=resource_path("sut_black.png"), fit_mode="contain", size_hint=(None, 1), width=210)
+        self.add_widget(logo)
 
-        def info_label(self):
-            anc = AnchorLayout(anchor_x='right', anchor_y='center')
-            img = Image(source=resource_path('sut_ogo.png'), fit_mode='fill', size_hint=(None, None), size=(300, 100))
-            anc.add_widget(img)
-            return anc
+        title_box = BoxLayout(orientation="vertical", spacing=4)
+        title = Label(
+            text="[b]CableSpanCalc[/b]",
+            markup=True,
+            color=COLORS["text"],
+            font_size="28sp",
+            halign="left",
+            valign="bottom",
+            size_hint_y=None,
+            height=38,
+        )
+        subtitle = Label(
+            text="Расчет подвеса оптического кабеля по ПУЭ-7",
+            color=COLORS["muted"],
+            font_size="15sp",
+            halign="left",
+            valign="top",
+            size_hint_y=None,
+            height=24,
+        )
+        for item in (title, subtitle):
+            item.bind(size=lambda instance, *_: setattr(instance, "text_size", (instance.width, None)))
+            title_box.add_widget(item)
+        self.add_widget(title_box)
 
-        def _update_rect(self, instance, value):
-            self.rect.pos = instance.pos
-            self.rect.size = instance.size
-
-
-    class CenterLayout(BoxLayout):
-        def __init__(self, **kwargs):
-            super().__init__(**kwargs)
-            self.orientation = 'horizontal'
-            self.size_hint_y = None
-            self.bind(minimum_height=self.setter('height'))
-            self.add_widget(self.LeftLayout())
-            self.add_widget(self.BodyLayout())
-            self.add_widget(self.RightLayout())
-
-
-        class LeftLayout(BoxLayout):
-            def __init__(self, **kwargs):
-                super().__init__(**kwargs)
-                self.orientation = 'vertical'
-                self.size_hint_y = None
-                self.bind(minimum_height=self.setter('height'))
-                self.size_hint_x = .1
-
-
-        class RightLayout(BoxLayout):
-            def __init__(self, **kwargs):
-                super().__init__(**kwargs)
-                self.orientation = 'vertical'
-                self.size_hint_y = None
-                self.bind(minimum_height=self.setter('height'))
-                self.size_hint_x = .1
+        actions = BoxLayout(orientation="horizontal", size_hint=(None, None), height=44, width=430, spacing=10)
+        actions.add_widget(ToolbarButton(text="Открыть", width=132, on_release=lambda *_: None))
+        actions.add_widget(ToolbarButton(text="Сохранить", width=142, on_release=lambda *_: None))
+        actions.add_widget(ToolbarButton(text="О проекте", width=132, on_release=lambda *_: None))
+        self.add_widget(actions)
 
 
-        class BodyLayout(BoxLayout):
-            def __init__(self, **kwargs):
-                super().__init__(**kwargs)
-                self.cable = None
-                self.spacing = 10
-                self.orientation = 'vertical'
-                self.size_hint_y = None
-                self.bind(minimum_height=self.setter('height'))
-                self.add_widget(self.HeadingLayout())
-                self.param_layout = self.ParamLayout()
-                self.add_widget(self.param_layout)
-                self.a = FinalButton()
-                self.a.bind(on_press=self.on_button_press)
-                self.grid_output_layout = None
-                self.graph_anchor_layout = None
-                self.graph = None
-                self.add_widget(self.a)
+class Workbench(BoxLayout):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.orientation = "horizontal"
+        self.spacing = 18
+        self.padding = [20, 18, 20, 18]
+        self.size_hint_y = None
+        self.bind(minimum_height=self.setter("height"))
+        self.form_panel = InputPanel(on_calculate=self.calculate)
+        self.results_panel = ResultsPanel()
+        self.add_widget(self.form_panel)
+        self.add_widget(self.results_panel)
+        self.calculate()
 
-            def on_button_press(self, instance):
-                list_p = []
-                for item in self.param_layout.list_param1:
-                    if type(item) is HighlightedTextInput:
-                        list_p.append(float(item.text))
-                for item in self.param_layout.list_param2:
-                    if isinstance(item, (HighlightedTextInput, CustomButton)):
-                        try:
-                            res = float(item.text)
-                            list_p.append(res)
-                        except ValueError:
-                            list_p.append(1)
-                self.cable = Cable(*list_p)
-                self.cable.calc_method()
-                if self.grid_output_layout is not None:
-                    self.remove_widget(self.grid_output_layout)
-                    self.remove_widget(self.graph_anchor_layout)
-                    #self.remove_widget(self.bot)
-                    self.output_layout()
-                    #self.add_widget(self.bot)
-                else:
-                    #self.remove_widget(self.bot)
-                    self.output_layout()
-                    #self.add_widget(self.bot)
-
-            def output_layout(self):
-                grid = GridLayout(cols=2, size_hint_y=None)
-                grid.padding = [300, 0, 0, 0]
-                grid.bind(minimum_height=grid.setter('height'))
-                ecab_lab = CustomLabel(text='Модуль упргуости, Eкаб = ' + str(self.cable.Ecab))
-                scab_lab = CustomLabel(text='Сечение кабеля Sкаб = ' + str(self.cable.Scab))
-                mdrn_lab = CustomLabel(text='МДРН = ' + str(self.cable.MDRN))
-                edop_lab = CustomLabel(text='Максимально допустимое удлинение кабеля = ' + str(self.cable.e_dop))
-                s_lab = CustomLabel(text='Стрела провиса = ' + str(self.cable.S))
-                l_lab = CustomLabel(text='Длина подвешенного кабеля = ' + str(self.cable.L_cab))
-                w_ice_lab = CustomLabel(
-                    text='Вес кабеля при воздействии максимального гололеда = ' + str(self.cable.Weight_ice))
-                w_wind = CustomLabel(text='Ветровая нагрузка на кабель при гололеде = ' + str(self.cable.Weight_wind))
-                list1 = [ecab_lab, scab_lab, mdrn_lab, edop_lab, s_lab, l_lab, w_ice_lab, w_wind]
-                for item in list1:
-                    grid.add_widget(item)
-                self.grid_output_layout = grid
-                self.add_widget(self.grid_output_layout)
-                self.graph_anchor_layout = AnchorLayout(size_hint=(None, None), anchor_x='center', anchor_y='center', size=(min(900, Window.width), min(600, Window.height)))
-                buf = plotting.generate_span_plot(self.cable.L, self.cable.height, self.cable.S)  # это BytesIO с PNG
-
-                # Загружаем как текстуру
-                core_image = CoreImage(buf, ext="png")
-                self.graph = Image(texture=core_image.texture, allow_stretch=True, keep_ratio=True, size_hint=(1, 1))
-                self.graph_anchor_layout.add_widget(self.graph)
-                self.add_widget(self.graph_anchor_layout)
+    def calculate(self):
+        values = self.form_panel.values()
+        cable = Cable(*values)
+        cable.calc_method()
+        self.results_panel.render(cable)
 
 
-            class HeadingLayout(BoxLayout):
-                def __init__(self, **kwargs):
-                    super().__init__(**kwargs)
-                    # self.pos_hint = {'center_x': .5, 'center_y': 0}
-                    self.padding = [0, 0, 0, 0]
-                    self.size_hint_y = None
-                    self.bind(minimum_height=self.setter('height'))
-                    self.spacing = 50
-                    self.orientation = 'vertical'
+class InputPanel(BoxLayout):
+    def __init__(self, on_calculate, **kwargs):
+        super().__init__(**kwargs)
+        self.orientation = "vertical"
+        self.spacing = 16
+        self.size_hint = (0.49, None)
+        self.bind(minimum_height=self.setter("height"))
+        self.on_calculate = on_calculate
+        self.fields = {}
+        self.selects = {}
 
-                    a = Label(text='[b]Calculation of loads on supports[/b]', markup=True, text_size=(None, None),
-                              halign='left', valign='center', font_size='60', size_hint_y=None, color=(0, 0, 0, 1))
-                    a.bind(size=lambda *args: setattr(a, 'text_size', (a.width, None)))
-                    a1 = Label(
-                        text='This configurator is designed to calculate additional mechanical loads on the supports, '
-                             'which occur when the WOK is suspended. \nThe calculation is performed according to PUE-7.', markup=True,
-                        text_size=(None, None), halign='left', valign='top', font_size='28', size_hint_y=None,
-                        color=(0, 0, 0, 1))
-                    a1.bind(size=lambda *args: setattr(a1, 'text_size', (a1.width, None)))
-                    self.add_widget(a)
-                    self.add_widget(a1)
-                    with self.canvas.before:
-                        Color(1, 1, 1, 1)  # White
-                        self.rect = Rectangle(size=self.size, pos=self.pos)
+        panel = Panel("ВХОДНЫЕ ДАННЫЕ")
+        panel.add_widget(self.section_cable_span())
+        panel.add_widget(self.section_optical_module())
+        panel.add_widget(self.section_environment())
+        panel.add_widget(self.section_documentation())
+        panel.add_widget(self.action_row())
+        self.add_widget(panel)
 
-                    self.bind(size=self._update_rect, pos=self._update_rect)
+    def add_field(self, label, key, default):
+        field = FieldBox(label, HighlightedTextInput(text=str(default)))
+        self.fields[key] = field.input
+        return field
 
-                def _update_rect(self, instance, value):
-                    self.rect.pos = instance.pos
-                    self.rect.size = instance.size
+    def add_select(self, label, key, default, count):
+        button = CustomButton(text=str(default))
+        dropdown = CustomDropDown(count)
+        button.bind(on_release=dropdown.open)
+        dropdown.bind(on_select=lambda _, value: setattr(button, "text", value))
+        self.selects[key] = button
+        return FieldBox(label, button)
+
+    def section_cable_span(self):
+        box = BoxLayout(orientation="vertical", spacing=10, size_hint_y=None)
+        box.bind(minimum_height=box.setter("height"))
+        box.add_widget(SectionTitle(text="Кабель и пролет"))
+        grid = make_grid(cols=2)
+        for label, key, default in (
+            ("Масса кабеля, кг/км", "weight", 100),
+            ("Внешний диаметр, мм", "diameter", 10),
+            ("Высота подвеса, м", "height", 20),
+            ("Расстояние между опорами, м", "length", 100),
+        ):
+            grid.add_widget(self.add_field(label, key, default))
+        box.add_widget(grid)
+        return box
+
+    def section_optical_module(self):
+        box = BoxLayout(orientation="vertical", spacing=10, size_hint_y=None)
+        box.bind(minimum_height=box.setter("height"))
+        box.add_widget(SectionTitle(text="Оптический модуль"))
+        grid = make_grid(cols=2)
+        for label, key, default in (
+            ("Радиус скрутки R", "radius_sqr", 2),
+            ("Шаг скрутки S", "step_sqr", 4),
+            ("Зазор волокна, мм", "r_delta", 0.1),
+            ("Избыточная длина волокна", "e_izb", 0.01),
+            ("Допустимое удлинение ОВ", "e_ov", 0.02),
+            ("Диаметр по скрутке, мм", "d_scr", 8),
+            ("Промежуточная оболочка, мм", "h_int", 1),
+            ("Наружная оболочка, мм", "h_out", 1),
+            ("Слой силовых нитей, мм", "h_th", 1),
+            ("Остаточное удлинение", "e_ost", 0.005),
+        ):
+            grid.add_widget(self.add_field(label, key, default))
+        box.add_widget(grid)
+        return box
+
+    def section_environment(self):
+        box = BoxLayout(orientation="vertical", spacing=10, size_hint_y=None)
+        box.bind(minimum_height=box.setter("height"))
+        box.add_widget(SectionTitle(text="Климатические районы"))
+        grid = make_grid(cols=3)
+        grid.add_widget(self.add_select("Район по ветру", "area_wind", 2, 7))
+        grid.add_widget(self.add_select("Район по гололеду", "area_ice", 2, 7))
+        grid.add_widget(self.add_select("Тип местности", "type_area", 1, 3))
+        box.add_widget(grid)
+        return box
+
+    def section_documentation(self):
+        panel = Panel("ПО ДОКУМЕНТАЦИИ")
+        panel.padding = [14, 10, 14, 14]
+        panel.add_widget(
+            BodyText(
+                text=(
+                    "Реализованы базовые разделы: 1.2-1.3, 1.6, 2.1-2.8. "
+                    "PDF также описывает расширение модели: максимальная нагрузка Wmax, "
+                    "кубическое уравнение для Smax, монтажная таблица, температурные режимы "
+                    "и проверки допустимости 2.9-2.19."
+                )
+            )
+        )
+        return panel
+
+    def action_row(self):
+        row = BoxLayout(orientation="horizontal", spacing=12, size_hint_y=None, height=54)
+        row.add_widget(PrimaryButton(text="РАССЧИТАТЬ", on_press=lambda *_: self.on_calculate()))
+        row.add_widget(
+            CustomBottonSerialization(
+                text="Сохранить",
+                width=140,
+                on_release=lambda *_: ser.open_save_popup(self.collect_data()),
+            )
+        )
+        row.add_widget(
+            CustomBottonSerialization(
+                text="Открыть",
+                width=120,
+                on_release=lambda *_: ser.open_load_popup(self.load_and_draw),
+            )
+        )
+        status = Label(
+            text="Готово к расчету",
+            color=COLORS["success"],
+            font_size="14sp",
+            halign="left",
+            valign="middle",
+        )
+        status.bind(size=lambda instance, *_: setattr(instance, "text_size", (instance.width, None)))
+        row.add_widget(status)
+        return row
+
+    def values(self):
+        values = [
+            float(self.fields["weight"].text),
+            float(self.fields["diameter"].text),
+            float(self.fields["height"].text),
+            float(self.fields["radius_sqr"].text),
+            float(self.fields["step_sqr"].text),
+            float(self.fields["r_delta"].text),
+            float(self.fields["e_izb"].text),
+            float(self.fields["e_ov"].text),
+            float(self.fields["d_scr"].text),
+            float(self.fields["h_int"].text),
+            float(self.fields["h_out"].text),
+            float(self.fields["h_th"].text),
+            float(self.fields["e_ost"].text),
+            float(self.fields["length"].text),
+            int(float(self.selects["area_wind"].text)),
+            int(float(self.selects["area_ice"].text)),
+            int(float(self.selects["type_area"].text)),
+        ]
+        return values
+
+    def collect_data(self):
+        data = {key: widget.text for key, widget in self.fields.items()}
+        data.update({key: widget.text for key, widget in self.selects.items()})
+        return data
+
+    def load_and_draw(self, data):
+        for key, value in data.items():
+            if key in self.fields:
+                self.fields[key].text = str(value)
+            if key in self.selects:
+                self.selects[key].text = str(value)
 
 
-            class ParamLayout(BoxLayout):
-                def __init__(self, **kwargs):
-                    super().__init__(**kwargs)
-                    self.list_param1 = None
-                    self.list_param2 = None
-                    self.data = {}
-                    self.ser = None
-                    self.param_widgets = {}
-                    self.padding = [0, 0, 0, 0]
-                    self.orientation = 'vertical'
-                    self.spacing = 0
-                    self.size_hint_y = None
-                    self.bind(minimum_height=self.setter('height'))
+class ResultsPanel(BoxLayout):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.orientation = "vertical"
+        self.spacing = 16
+        self.size_hint = (0.51, None)
+        self.bind(minimum_height=self.setter("height"))
+        self.metric_cards = {}
+        self.graph_anchor = None
+        self.graph = None
 
-                    head = BoxLayout(orientation='horizontal', size_hint_y=None, spacing=10)
-                    head.bind(minimum_height=head.setter('height'))
-                    gen = GenParamLabel(text='[b]Основные параметры[/b]', font_size='24', markup=True)
-                    ser_but = CustomBottonSerialization(
-                        text="Save",
-                        on_release=lambda *_: ser.open_save_popup(self.collect_data()),
-                    )
+        self.results = Panel("РЕЗУЛЬТАТЫ РАСЧЕТА")
+        self.metric_grid = GridLayout(cols=3, spacing=14, size_hint_y=None)
+        self.metric_grid.bind(minimum_height=self.metric_grid.setter("height"))
+        for key, title, unit in (
+            ("Ecab", "Модуль/жесткость модели", "условная величина"),
+            ("Scab", "Сечение кабеля", "мм2"),
+            ("MDRN", "МДРН", "Н"),
+            ("e_dop", "Допустимое удлинение", "доля"),
+            ("S", "Стрела провиса", "м"),
+            ("L_cab", "Длина подвешенного кабеля", "м"),
+            ("Weight_ice", "Вес при гололеде", "Н/м"),
+            ("Weight_wind", "Ветровая нагрузка", "Н/м"),
+            ("Dcab", "Наружный диаметр", "мм"),
+        ):
+            card = MetricCard(title, unit=unit)
+            self.metric_cards[key] = card
+            self.metric_grid.add_widget(card)
+        self.results.add_widget(self.metric_grid)
+        self.add_widget(self.results)
 
-                    deser_but = CustomBottonSerialization(text="Open", on_release=lambda *_: ser.open_load_popup(self.load_and_draw))
+        self.chart_panel = Panel("СХЕМА ПОДВЕСА")
+        self.graph_anchor = AnchorLayout(size_hint_y=None, height=410, anchor_x="center", anchor_y="center")
+        apply_rect_background(self.graph_anchor, COLORS["surface_muted"], COLORS["border"])
+        self.chart_panel.add_widget(self.graph_anchor)
+        self.add_widget(self.chart_panel)
 
-                    head.add_widget(gen)
-                    head.add_widget(ser_but)
-                    head.add_widget(deser_but)
-                    self.add_widget(head)
-                    self.add_widget(self.param1())
-                    gen2 = GenParamLabel(text='[b]Environmental parameters[/b]', font_size='24', markup=True)
-                    self.add_widget(gen2)
-                    self.add_widget(self.param2())
+        self.notes = Panel("АНАЛИТИЧЕСКИЕ ЗАМЕЧАНИЯ")
+        self.notes_label = BodyText(text="Выполните расчет, чтобы увидеть сводку по нагрузкам и допущениям модели.")
+        self.notes.add_widget(self.notes_label)
+        self.add_widget(self.notes)
 
+    def render(self, cable):
+        values = {
+            "Ecab": fmt(cable.Ecab, 3),
+            "Scab": fmt(cable.Scab, 3),
+            "MDRN": fmt(cable.MDRN, 3),
+            "e_dop": fmt(cable.e_dop, 5),
+            "S": fmt(cable.S, 3),
+            "L_cab": fmt(cable.L_cab, 3),
+            "Weight_ice": fmt(cable.Weight_ice, 3),
+            "Weight_wind": fmt(cable.Weight_wind, 3),
+            "Dcab": fmt(cable.Dcab, 3),
+        }
+        for key, value in values.items():
+            self.metric_cards[key].set_value(value)
 
-                def param1(self):
-                    grid = GridLayout(cols=2, size_hint_y=None)
-                    grid.bind(minimum_height=grid.setter('height'))
-                    m_lab = CustomLabel(text='Масса кабеля:')
-                    m_input = HighlightedTextInput()
-                    dcab_lab = CustomLabel(text="Внешний диаметр кабеля:")
-                    dcab_input = HighlightedTextInput()
-                    hcab_lab = CustomLabel(text="Высота подвеса кабеля:")
-                    hcab_input = HighlightedTextInput()
-                    rcab_lab = CustomLabel(text="Радиус скрутки:")
-                    rcab_input = HighlightedTextInput()
-                    scab_lab = CustomLabel(text="Шаг скрутки:")
-                    scab_input = HighlightedTextInput()
-                    r_delta_lab = CustomLabel(text="Зазор между оптическим волокном и внутренней стенкой модуля:")
-                    r_delta_input = HighlightedTextInput()
-                    eizb_lab = CustomLabel(text='Избыточная длина волокна в модуле:')
-                    eizb_input = HighlightedTextInput()
-                    eov_lab = CustomLabel(text='Максимально допустимое удлинение оптического волокна:')
-                    eov_input = HighlightedTextInput()
-                    dscr_lab = CustomLabel(text='Диаметр по скрутке:')
-                    dscr_input = HighlightedTextInput()
-                    hint_lab = CustomLabel(text='Толщина промежуточной оболочки(при ее наличии):')
-                    hint_input = HighlightedTextInput()
-                    hout_lab = CustomLabel(text='Толщина наружной оболочки:')
-                    hout_input = HighlightedTextInput()
-                    hthr_lab = CustomLabel(text='Толщина слоя силовых нитей:')
-                    hthr_input = HighlightedTextInput()
-                    e_ost_lab = CustomLabel(text='Остаточное удлинение кабеля:')
-                    e_ost_input = HighlightedTextInput()
-                    l_lab = CustomLabel(text='Расстояние между опорами:')
-                    l_input = HighlightedTextInput()
-                    self.list_param1 = [m_lab, m_input, dcab_lab, dcab_input, hcab_lab, hcab_input, rcab_lab,
-                                        rcab_input,
-                                        scab_lab, scab_input, r_delta_lab,
-                                        r_delta_input, eizb_lab, eizb_input, eov_lab, eov_input, dscr_lab, dscr_input,
-                                        hint_lab,
-                                        hint_input, hout_lab, hout_input, hthr_lab, hthr_input, e_ost_lab, e_ost_input,
-                                        l_lab, l_input]
-                    self.param_gen(self.list_param1, grid)
-                    self.param_widgets.update({
-                        "m": m_input,
-                        "dcab": dcab_input,
-                        "hcab": hcab_input,
-                        "rcab": rcab_input,
-                        "scab": scab_input,
-                        "r_delta": r_delta_input,
-                        "eizb": eizb_input,
-                        "eov": eov_input,
-                        "dscr": dscr_input,
-                        "hint_input": hint_input,
-                        "hout_input": hout_input,
-                        "hthr_input": hthr_input,
-                        "e_ost_input": e_ost_input,
-                        "l_input": l_input
-                    })
-                    return grid
+        self.graph_anchor.clear_widgets()
+        buf = plotting.generate_span_scheme(cable)
+        core_image = CoreImage(buf, ext="png")
+        self.graph = Image(texture=core_image.texture, fit_mode="contain", size_hint=(1, 1))
+        self.graph_anchor.add_widget(self.graph)
 
-                def param2(self):
-                    grid = GridLayout(cols=2, size_hint_y=None, spacing=5)
-                    grid.bind(minimum_height=grid.setter('height'))
-                    wind_lab = CustomLabel(text="Район по ветру:")
-                    wind_b = CustomButton(text='Выберите район по ветру')
-                    wind_drop = CustomDropDown(7)
-                    wind_b.bind(on_release=wind_drop.open)
-                    wind_drop.bind(on_select=lambda instance, x: setattr(wind_b, 'text', x))
-                    ice_lab = CustomLabel(text="Район по гололеду:")
-                    ice_b = CustomButton(text='Выберите район гололеду')
-                    ice_drop = CustomDropDown(7)
-                    ice_b.bind(on_release=ice_drop.open)
-                    ice_drop.bind(on_select=lambda instance, x: setattr(ice_b, 'text', x))
-                    area_lab = CustomLabel(text="Тип местности:")
-                    area_b = CustomButton(text='Выберите тип местности')
-                    area_drop = CustomDropDown(3)
-                    area_b.bind(on_release=area_drop.open)
-                    area_drop.bind(on_select=lambda instance, x: setattr(area_b, 'text', x))
-                    self.list_param2 = [wind_lab, wind_b, ice_lab, ice_b, area_lab, area_b]
-                    self.param_widgets.update({
-                        "area_wind": wind_b,
-                        "area_ice": ice_b,
-                        "type_area": area_b,
-                    })
-                    self.param_gen(self.list_param2, grid)
-                    return grid
-
-                def collect_data(self):
-                    self.data = {
-                        key: widget.text
-                        for key, widget in self.param_widgets.items()
-                    }
-                    return self.data
-
-                def load_and_draw(self, data):
-                    for key, value in data.items():
-                        widget = self.param_widgets.get(key)
-                        if widget is not None:
-                            widget.text = str(value)
-
-                @staticmethod
-                def param_gen(param_list, grid):
-                    for i in range(0, len(param_list), 2):
-                        box = BoxLayout(orientation='vertical', size_hint_y=None, spacing = 10)
-                        box.bind(minimum_height=box.setter('height'))
-                        box.add_widget(param_list[i])
-                        box.add_widget(param_list[i + 1])
-                        grid.add_widget(box)
-                    return grid
-
-    class BotLayout(AnchorLayout):
-        def __init__(self, **kwargs):
-            super().__init__(**kwargs)
-            self.size_hint_y = None
-            self.height = 100
-            self.add_widget(self.info_label())
-            self.add_widget(self.img_label())
-            with self.canvas.before:
-                Color(1, .5, 0, 1)
-                self.rect = Rectangle(size=self.size, pos=self.pos)
-
-            self.bind(size=self._update_rect, pos=self._update_rect)
-
-        @staticmethod
-        def info_label():
-            anc = AnchorLayout(anchor_x='right', anchor_y='top')
-            anc.padding = [0, 0, 0, 0]
-            lab = BotLabel()
-            anc.add_widget(lab)
-            return anc
-
-        def img_label(self):
-            anc = AnchorLayout(anchor_x='left', anchor_y='top')
-            self.size_hint_y = None
-            self.height = 100
-            anc.padding = [100, 0, 0, 0]
-            img = Image(source=resource_path('sut_ogo.png'), fit_mode='fill', size_hint=(None, None), size=(200, 100))
-            anc.add_widget(img)
-            return anc
-
-        def _update_rect(self, instance, value):
-            self.rect.pos = instance.pos
-            self.rect.size = instance.size
+        self.notes_label.text = (
+            f"Гололедный район {int(cable.area_ice)} дает толщину стенки C = {fmt(cable.C, 1)} мм. "
+            f"Ветровой район {int(cable.area_wind)} и тип местности {int(cable.type_area)} "
+            f"дают расчетную ветровую нагрузку {fmt(cable.Weight_wind, 3)} Н/м. "
+            "Следующий этап по PDF: добавить Wmax, Smax и проверки допустимости по разделам 2.9-2.19."
+        )

@@ -2,7 +2,7 @@ import base64
 import math
 
 from cable_span_calc.cable import Cable
-from cable_span_calc.plotting import generate_span_plot
+from cable_span_calc.plotting import generate_span_scheme
 from cable_span_calc.web.schemas import CableParameters, CableResults, CalculationResponse
 
 
@@ -35,7 +35,7 @@ def calculate(params: CableParameters) -> CalculationResponse:
     if not math.isfinite(cable.MDRN) or cable.MDRN <= 0:
         raise ValueError("The selected geometry does not produce a valid tensile-load result.")
 
-    plot_bytes = generate_span_plot(cable.L, cable.height, cable.S).getvalue()
+    plot_bytes = generate_span_scheme(cable).getvalue()
     plot_data_url = "data:image/png;base64," + base64.b64encode(plot_bytes).decode("ascii")
 
     return CalculationResponse(
