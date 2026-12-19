@@ -4,6 +4,16 @@
 
 Desktop-приложение на Kivy и веб-версия на FastAPI для расчета механических нагрузок на опоры при подвесе кабеля. Код приложения оформлен как Python-пакет `cable_span_calc` в `src/`.
 
+## Built With
+
+- [![Python](https://img.shields.io/badge/Python-306998?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+- [![uv](https://img.shields.io/badge/uv-5938B1?style=for-the-badge&logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
+- [![Kivy](https://img.shields.io/badge/Kivy-363636?style=for-the-badge)](https://kivy.org/)
+- [![FastAPI](https://img.shields.io/badge/FastAPI-006B5F?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+- [![NumPy](https://img.shields.io/badge/NumPy-3453A1?style=for-the-badge&logo=numpy&logoColor=white)](https://numpy.org/)
+- [![Matplotlib](https://img.shields.io/badge/Matplotlib-15556D?style=for-the-badge)](https://matplotlib.org/)
+- [![Docker](https://img.shields.io/badge/Docker-126DA8?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
+
 ## Структура
 
 - `main.py` - совместимый launcher для запуска из корня проекта.
